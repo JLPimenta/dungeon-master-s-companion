@@ -2,7 +2,9 @@ import { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ReCAPTCHA from 'react-google-recaptcha';
 import { AuthLayout, useWidgetTheme } from '@/components/auth/AuthLayout';
+import { CaptchaFrame } from '@/components/auth/CaptchaFrame';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+import { FullscreenLoader } from '@/components/brand/FullscreenLoader';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -53,6 +55,7 @@ export default function Login() {
   };
 
   const handleGoogleSuccess = async (credential: string, nonce: string | null) => {
+    setLoading(true);
     try {
       await loginWithGoogle(credential, undefined, nonce);
       navigate('/');
@@ -63,6 +66,8 @@ export default function Login() {
       } else {
         toast({ title: 'Erro', description: err.message, variant: 'destructive' });
       }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -86,6 +91,7 @@ export default function Login() {
 
   return (
     <AuthLayout title="Entrar" subtitle="Acesse sua conta para gerenciar suas fichas">
+      {loading && <FullscreenLoader overlay label="Entrando…" />}
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
         <AccountField label="Email" htmlFor="email">
           <Input
@@ -116,7 +122,7 @@ export default function Login() {
         </AccountField>
 
         {/* reCAPTCHA */}
-        <div className="flex justify-center">
+        <CaptchaFrame>
           <ReCAPTCHA
             ref={recaptchaRef}
             sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
@@ -124,7 +130,7 @@ export default function Login() {
             onExpired={() => setCaptchaToken(null)}
             theme={widgetTheme}
           />
-        </div>
+        </CaptchaFrame>
 
         <button type="submit" className={cn(primaryButton, 'w-full')} disabled={loading || !captchaToken}>
           {loading ? 'Entrando...' : 'Entrar'}

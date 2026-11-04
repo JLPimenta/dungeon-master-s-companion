@@ -2,7 +2,9 @@ import { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ReCAPTCHA from 'react-google-recaptcha';
 import { AuthLayout, useWidgetTheme } from '@/components/auth/AuthLayout';
+import { CaptchaFrame } from '@/components/auth/CaptchaFrame';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+import { FullscreenLoader } from '@/components/brand/FullscreenLoader';
 import { PasswordStrengthIndicator, isPasswordStrong } from '@/components/auth/PasswordStrengthIndicator';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -64,11 +66,14 @@ export default function Register() {
   };
 
   const handleGoogleSuccess = async (credential: string, nonce: string | null) => {
+    setLoading(true);
     try {
       await loginWithGoogle(credential, true, nonce);
       navigate('/');
     } catch (err: any) {
       toast({ title: 'Erro', description: err.message, variant: 'destructive' });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -78,6 +83,7 @@ export default function Register() {
 
   return (
     <AuthLayout title="Criar Conta" subtitle="Crie sua conta para salvar suas fichas">
+      {loading && <FullscreenLoader overlay label="Criando sua conta…" />}
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
         <AccountField label="Nome" htmlFor="name">
           <Input
@@ -129,7 +135,7 @@ export default function Register() {
         </AccountField>
 
         {/* reCAPTCHA */}
-        <div className="flex justify-center">
+        <CaptchaFrame>
           <ReCAPTCHA
             ref={recaptchaRef}
             sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
@@ -137,7 +143,7 @@ export default function Register() {
             onExpired={() => setCaptchaToken(null)}
             theme={widgetTheme}
           />
-        </div>
+        </CaptchaFrame>
 
         <div className="flex min-h-[44px] items-center gap-2.5">
           <Checkbox

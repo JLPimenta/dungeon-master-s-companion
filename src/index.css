@@ -163,4 +163,14 @@
   input, textarea, select {
     font-family: var(--font-body);
   }
+
+  /*
+   * No tema escuro a página declara color-scheme: dark e os widgets do Google (reCAPTCHA, botão
+   * de login) não declaram nenhum. Com esquemas diferentes, o navegador pinta o fundo do iframe
+   * de branco opaco, e isso aparece como borda em volta do widget. Igualar o esquema mantém o
+   * fundo transparente; o tema visual de cada widget continua vindo das props dele.
+   */
+  iframe {
+    color-scheme: light;
+  }
 }

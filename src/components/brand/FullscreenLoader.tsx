@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { cn } from '@/lib/utils';
 import { LoadingMark } from './LoadingMark';
 
 /** Carregamentos mais rápidos que isto não mostram nada (evita o livro piscando). */
@@ -9,6 +10,11 @@ interface FullscreenLoaderProps {
   label?: string;
   /** Atraso antes de aparecer. Padrão 400 ms. */
   delayMs?: number;
+  /**
+   * Cobre a tela atual em vez de substituí-la, mantendo o que está por baixo montado
+   * (formulário e reCAPTCHA continuam vivos se a operação falhar). Nada aparece durante o atraso.
+   */
+  overlay?: boolean;
 }
 
 /**
@@ -16,7 +22,7 @@ interface FullscreenLoaderProps {
  * Use só em carregamentos de tela inteira (sessão, abrir ficha). Some assim
  * que o componente é desmontado — nunca espera o ciclo da animação terminar.
  */
-export function FullscreenLoader({ label = 'Abrindo o grimório…', delayMs = LOADER_DELAY_MS }: FullscreenLoaderProps) {
+export function FullscreenLoader({ label = 'Abrindo o grimório…', delayMs = LOADER_DELAY_MS, overlay = false }: FullscreenLoaderProps) {
   const [visible, setVisible] = useState(delayMs <= 0);
 
   useEffect(() => {
@@ -25,8 +31,16 @@ export function FullscreenLoader({ label = 'Abrindo o grimório…', delayMs = L
     return () => clearTimeout(t);
   }, [delayMs]);
 
+  if (overlay && !visible) return <span role="status" className="sr-only">{label}</span>;
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-background px-4" aria-busy="true">
+    <div
+      className={cn(
+        'flex flex-col items-center justify-center gap-5 bg-background px-4',
+        overlay ? 'fixed inset-0 z-[60]' : 'min-h-screen',
+      )}
+      aria-busy="true"
+    >
       {visible && (
         <>
           <LoadingMark size={160} className="text-primary-text animate-in fade-in duration-150" />
