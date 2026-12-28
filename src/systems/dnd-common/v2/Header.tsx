@@ -30,7 +30,7 @@ export function useDndIdentity() {
   };
 }
 
-/** PV total (atual + temporários) editável + "/ máximo" + "n temp." (barra superior e faixa compacta). */
+/** PV total (atual + temporários) editável + "/ máximo"; azul quando há temporários (barra superior e faixa compacta). */
 export function InlineHp({ className }: { className?: string }) {
   const { sheet, update, readOnly } = useDndSheet();
   const hp = sheet.hitPoints;
@@ -44,7 +44,6 @@ export function InlineHp({ className }: { className?: string }) {
         className="w-[3ch] rounded font-heading text-xl font-bold focus:bg-background focus:ring-1 focus:ring-primary disabled:opacity-100"
       />
       <span className="text-sm text-muted-foreground">/ {hp.max}</span>
-      {hp.temp > 0 && <span className="font-heading text-sm font-bold text-hp-temp-foreground">{hp.temp} temp.</span>}
     </div>
   );
 }

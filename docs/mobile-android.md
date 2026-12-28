@@ -80,6 +80,14 @@ Fica em `src/native/` e não muda nada no navegador:
 - **Segundo plano:** com o salvamento automático ligado, salva o que estava na fila, pois o Android pode encerrar o app sem aviso. Com ele desligado, a alteração não salva continua dependendo da barra "deseja salvá-las?".
 - **Tela cheia:** o botão não aparece, pois o app já ocupa a tela.
 
+## Proteção dos dados no aparelho
+
+- **Backup desligado** (`allowBackup`, `data_extraction_rules.xml`): o cookie da sessão não sai do aparelho por backup nem por transferência para outro celular. Ao trocar de aparelho, é preciso entrar de novo; as fichas estão na API.
+- **Tokens do Google**: o plugin grava os tokens sem criptografia. O app os apaga logo depois do login e de novo ao sair ou excluir a conta (`clearGoogleTokens`).
+- **`taskAffinity` vazio**: outro app não consegue abrir uma tela falsa dentro da tarefa do Grimório no Android 10 ou anterior.
+
+`src/native/androidManifest.test.ts` falha se essas configurações se perderem, por exemplo ao recriar a pasta `android/`.
+
 ## Limitações atuais
 
 - Os links dos emails de confirmação e de redefinição de senha abrem no site. Depois, é só voltar ao app e entrar.
@@ -97,3 +105,5 @@ Estes pontos dependem do Android real e devem ser conferidos a cada mudança de 
 5. O teclado não cobre o campo em edição, e a barra de abas não fica sob a navegação do sistema.
 6. O botão voltar fecha painéis antes de sair da ficha.
 7. O link de compartilhamento abre no navegador em outro aparelho.
+8. Sair da conta e entrar de novo com Google mostra o seletor de contas.
+9. Mandar o app para segundo plano e tocar no ícone volta para a mesma tela, sem abrir uma segunda cópia.

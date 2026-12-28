@@ -2,6 +2,7 @@ import React, {createContext, useCallback, useEffect, useState} from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type {AuthCredentials, RegisterData, User, UserPreferences} from '@/types/auth';
 import {getAuthService} from '@/services/authServiceProvider';
+import {clearGoogleTokens} from '@/native/googleSignIn';
 
 // Singleton — safe to call outside the component (always returns the same object)
 const service = getAuthService();
@@ -58,6 +59,8 @@ export function AuthProvider({children}: { children: React.ReactNode }) {
     }, [queryClient]);
 
     const logout = useCallback(async () => {
+        // Antes da API: os tokens saem do aparelho mesmo se a chamada falhar.
+        void clearGoogleTokens();
         await service.logout();
         setUser(null);
         queryClient.resetQueries({ queryKey: ['characters'] });
@@ -95,6 +98,7 @@ export function AuthProvider({children}: { children: React.ReactNode }) {
 
     const deleteAccount = useCallback(async () => {
         await service.deleteAccount();
+        void clearGoogleTokens();
         setUser(null);
         queryClient.resetQueries({ queryKey: ['characters'] });
     }, [queryClient]);

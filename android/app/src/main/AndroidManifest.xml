@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      allowBackup e dataExtractionRules: os dados do app guardam o cookie da sessão, que
+      não pode sair do aparelho por backup. Nada se perde: as fichas ficam na API.
+      taskAffinity vazio: impede que outro app abra uma tela falsa de login dentro da
+      tarefa do Grimório (StrandHogg, Android 10 ou anterior).
+    -->
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:taskAffinity=""
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
