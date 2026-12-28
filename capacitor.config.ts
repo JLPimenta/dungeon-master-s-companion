@@ -2,15 +2,20 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 /**
  * O WebView serve os arquivos locais sob o mesmo domínio do site em produção.
- * A API só libera CORS para FRONTEND_URL e emite cookies SameSite=Lax no domínio
- * pai. Com a mesma origem, sessão, CSRF, reCAPTCHA e links de compartilhamento
- * funcionam como na web, sem nenhuma mudança na API.
+ *
+ * Android: a origem é idêntica à do site (https), então sessão, CSRF, reCAPTCHA e
+ * links de compartilhamento funcionam como na web.
+ *
+ * iOS: o sistema não permite https aqui, e a origem é `capacitor://<hostname>`. A API
+ * libera essa origem a partir de FRONTEND_URL e entrega a sessão como token, guardado
+ * no Keychain (src/native/session.ts).
  *
  * Se FRONTEND_URL mudar na API, este valor precisa mudar junto.
  */
 const hostname = process.env.CAP_SERVER_HOSTNAME ?? 'www.grimoriodepersonagens.com.br';
 
 const config: CapacitorConfig = {
+  // No iOS vale o identificador do projeto do Xcode (docs/mobile-ios.md).
   appId: 'br.com.grimoriodepersonagens.app',
   appName: 'Grimório',
   webDir: 'dist',
@@ -33,7 +38,7 @@ const config: CapacitorConfig = {
       style: 'DARK',
     },
     SocialLogin: {
-      // Só o Google é usado; os demais SDKs ficam de fora do APK.
+      // Só o Google é usado; os demais SDKs ficam de fora dos apps.
       providers: {
         google: true,
         facebook: false,
