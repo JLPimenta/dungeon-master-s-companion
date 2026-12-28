@@ -26,17 +26,22 @@ export interface NumberFieldProps extends NativeProps {
   maxDigits?: number;
   /** Mostra "+" antes de valores positivos (bônus). */
   showPlus?: boolean;
+  /**
+   * Aceita conta: "-23" ou "+8" chamam `onDelta` em vez de `onChange`.
+   * Apagar tudo (ou deixar só o sinal) chama `onDelta(0)`, que desfaz a conta.
+   */
+  onDelta?: (delta: number) => void;
 }
 
 export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(function NumberField(
   { value, onChange, min, max, allowNegative = false, decimal = false, maxDigits = 3, showPlus = false,
-    className, onFocus, onBlur, ...rest },
+    onDelta, className, onFocus, onBlur, ...rest },
   ref,
 ) {
   const [draft, setDraft] = useState<string | null>(null);
 
   const pattern = new RegExp(
-    `^${allowNegative ? '-?' : ''}\\d{0,${maxDigits}}${decimal ? '([.,]\\d{0,2})?' : ''}$`,
+    `^${onDelta ? '[+-]?' : allowNegative ? '-?' : ''}\\d{0,${maxDigits}}${decimal ? '([.,]\\d{0,2})?' : ''}$`,
   );
 
   const clamp = (n: number) => {
@@ -52,7 +57,8 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
     <input
       ref={ref}
       type="text"
-      inputMode={allowNegative ? 'text' : decimal ? 'decimal' : 'numeric'}
+      // O teclado numérico do iPhone não tem "-" nem "+".
+      inputMode={allowNegative || onDelta ? 'text' : decimal ? 'decimal' : 'numeric'}
       autoComplete="off"
       value={display}
       onFocus={e => {
@@ -64,9 +70,15 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
         onFocus?.(e);
       }}
       onChange={e => {
-        const text = e.target.value.replace(/^\+/, '');
+        // Teclados de celular podem trocar "-" por travessão.
+        const typed = e.target.value.trim().replace(/^[−–—]/, '-');
+        const text = onDelta ? typed : typed.replace(/^\+/, '');
         if (!pattern.test(text)) return;
         setDraft(text);
+        if (onDelta && !/^\d/.test(text)) {
+          onDelta(parseInt(text, 10) || 0);
+          return;
+        }
         if (text === '' || text === '-') return;
         const n = decimal ? parseFloat(text.replace(',', '.')) : parseInt(text, 10);
         if (!Number.isNaN(n)) onChange(clamp(n));

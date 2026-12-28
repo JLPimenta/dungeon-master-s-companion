@@ -3,6 +3,7 @@ import { AlertTriangle, ChevronDown, Search, Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SheetCard } from '@/systems/shared/ui/SheetCard';
 import { NumberField } from '@/systems/shared/ui/NumberField';
+import { HpTotalField } from '@/systems/shared/ui/HpTotalField';
 import { ChipFilter } from '@/systems/shared/ui/ChipFilter';
 import { AddButton, DeleteAction, ExpandableItem, ExpandableList, useListEditing } from '@/systems/shared/ui/ExpandableList';
 import { CheckField, NumberInputField, SelectField, TextAreaField, TextField, inputClass } from '@/systems/shared/ui/fields';
@@ -78,21 +79,26 @@ export function ResourceBlock({ kind, size = 'lg' }: { kind: 'hp' | 'mp'; size?:
   const value = sheet[kind] ?? { current: 0, max: 0, temp: 0 };
   const set = (patch: Partial<T20Resource>) => update({ [kind]: { ...value, ...patch } } as never);
   const field = 'rounded-md font-heading font-bold leading-none focus:bg-background focus:ring-1 focus:ring-primary disabled:opacity-100';
+  const currentSize = size === 'lg' ? 'w-[3.2ch] text-[36px]' : 'w-[3.2ch] text-[26px]';
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-end gap-3">
         <div className="flex flex-col">
           <span className="text-sm italic text-muted-foreground">{meta.label}</span>
           <div className="flex items-baseline gap-1">
-            <NumberField
-              aria-label={`${meta.label} atuais`}
-              value={value.current}
-              onChange={v => set({ current: v })}
-              allowNegative
-              max={value.max > 0 ? value.max : undefined}
-              disabled={readOnly}
-              className={cn(field, size === 'lg' ? 'w-[3.2ch] text-[36px]' : 'w-[3.2ch] text-[26px]')}
-            />
+            {kind === 'hp' ? (
+              <HpTotalField hp={value} onChange={set} allowNegative disabled={readOnly} className={cn(field, currentSize)} />
+            ) : (
+              <NumberField
+                aria-label={`${meta.label} atuais`}
+                value={value.current}
+                onChange={v => set({ current: v })}
+                allowNegative
+                max={value.max > 0 ? value.max : undefined}
+                disabled={readOnly}
+                className={cn(field, currentSize)}
+              />
+            )}
             <span className="text-muted-foreground">/</span>
             <NumberField
               aria-label={`${meta.label} máximos`}
@@ -161,18 +167,23 @@ export function T20InlineVitals({ className }: { className?: string }) {
   const { sheet, update, readOnly, d } = useT20();
   const item = (kind: 'hp' | 'mp') => {
     const v = sheet[kind] ?? { current: 0, max: 0, temp: 0 };
+    const field = 'w-[3ch] rounded font-heading text-lg font-bold focus:bg-background focus:ring-1 focus:ring-primary disabled:opacity-100';
     return (
       <span className="flex items-baseline gap-1">
         <span className="text-sm italic text-muted-foreground">{RESOURCES[kind].short}</span>
-        <NumberField
-          aria-label={`${RESOURCES[kind].label} atuais`}
-          value={v.current}
-          allowNegative
-          max={v.max > 0 ? v.max : undefined}
-          disabled={readOnly}
-          onChange={c => update({ [kind]: { ...v, current: c } } as never)}
-          className="w-[3ch] rounded font-heading text-lg font-bold focus:bg-background focus:ring-1 focus:ring-primary disabled:opacity-100"
-        />
+        {kind === 'hp' ? (
+          <HpTotalField hp={v} onChange={p => update({ hp: { ...v, ...p } })} allowNegative disabled={readOnly} className={field} />
+        ) : (
+          <NumberField
+            aria-label={`${RESOURCES[kind].label} atuais`}
+            value={v.current}
+            allowNegative
+            max={v.max > 0 ? v.max : undefined}
+            disabled={readOnly}
+            onChange={c => update({ [kind]: { ...v, current: c } } as never)}
+            className={field}
+          />
+        )}
         <span className="text-sm text-muted-foreground">/ {v.max}</span>
       </span>
     );
@@ -577,7 +588,7 @@ export function T20Equipment({ className, table }: { className?: string; table?:
               <NumberInputField label="Espaços" value={it.spaces ?? 0} min={0} decimal maxDigits={3} onChange={v => set({ spaces: Math.round(v * 10) / 10 })} />
             </div>
             <CheckField label="Vestido" checked={it.worn} onChange={v => set({ worn: v })} />
-            <TextField label="Notas" value={it.notes} placeholder="Notas" maxLength={300} onChange={v => set({ notes: v })} />
+            <TextAreaField label="Notas" value={it.notes} placeholder="Notas" maxLength={300} onChange={v => set({ notes: v })} />
           </>
         )}
       />

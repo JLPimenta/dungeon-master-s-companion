@@ -1,6 +1,7 @@
 import { Minus, Pencil, Plus, Shield, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { NumberField } from '@/systems/shared/ui/NumberField';
+import { HpTotalField } from '@/systems/shared/ui/HpTotalField';
 import { fmt, useDndSheet } from './context';
 
 /*
@@ -31,7 +32,7 @@ export function HpBar({ className }: { className?: string }) {
       aria-label="Pontos de vida"
       aria-valuemin={0}
       aria-valuemax={total}
-      aria-valuenow={current}
+      aria-valuenow={current + temp}
       className={cn('flex h-2.5 w-full overflow-hidden rounded-full bg-foreground/10', className)}
     >
       <div className="h-full bg-hp transition-[width] duration-200" style={{ width: `${(current / total) * 100}%` }} />
@@ -40,7 +41,7 @@ export function HpBar({ className }: { className?: string }) {
   );
 }
 
-/** Campos de PV (atual / máximo) e temporários. `size`: tamanho do número atual. */
+/** Campos de PV (atual + temporários / máximo) e temporários. `size`: tamanho do número atual. */
 export function HpFields({ size = 'lg' }: { size?: 'lg' | 'md' | 'sm' }) {
   const { sheet, update, readOnly } = useDndSheet();
   const hp = sheet.hitPoints;
@@ -51,15 +52,7 @@ export function HpFields({ size = 'lg' }: { size?: 'lg' | 'md' | 'sm' }) {
   return (
     <div className="flex items-end gap-3">
       <div className="flex items-baseline gap-1">
-        <NumberField
-          aria-label="Pontos de vida atuais"
-          value={hp.current}
-          onChange={v => setHp({ current: v })}
-          min={0}
-          max={hp.max}
-          disabled={readOnly}
-          className={cn(field, big, 'text-foreground')}
-        />
+        <HpTotalField hp={hp} onChange={setHp} disabled={readOnly} className={cn(field, big, 'text-foreground')} />
         <span className="text-muted-foreground">/</span>
         <NumberField
           aria-label="Pontos de vida máximos"

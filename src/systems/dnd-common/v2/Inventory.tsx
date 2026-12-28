@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import { SheetCard } from '@/systems/shared/ui/SheetCard';
 import { ExpandableList } from '@/systems/shared/ui/ExpandableList';
 import { NumberField } from '@/systems/shared/ui/NumberField';
-import { NumberInputField, TextField } from '@/systems/shared/ui/fields';
+import { NumberInputField, TextAreaField, TextField } from '@/systems/shared/ui/fields';
 import { useDndSheet } from './context';
 
 const COINS: [keyof Coins, string][] = [['cp', 'PC'], ['sp', 'PP'], ['ep', 'PE'], ['gp', 'PO'], ['pp', 'PL']];
@@ -72,7 +72,7 @@ export function AttunedList({ className, table, bare }: { className?: string; ta
         renderForm={(it, set) => (
           <>
             <TextField label="Nome" value={it.name} onChange={v => set({ name: v })} placeholder="Nome do item" />
-            <TextField label="Descrição / Efeito" value={it.description} onChange={v => set({ description: v })} placeholder="Propriedade ou efeito…" />
+            <TextAreaField label="Descrição / Efeito" value={it.description} onChange={v => set({ description: v })} placeholder="Propriedade ou efeito…" />
           </>
         )}
       />
@@ -123,7 +123,7 @@ export function EquipmentList({ className, table, bare }: { className?: string; 
               <NumberInputField label="Quantidade" value={it.quantity} min={0} maxDigits={4} onChange={v => set({ quantity: v })} />
               <NumberInputField label="Peso (lb)" value={it.weight} min={0} decimal maxDigits={4} onChange={v => set({ weight: v })} />
             </div>
-            <TextField label="Notas" value={it.notes} onChange={v => set({ notes: v })} placeholder="Observações…" />
+            <TextAreaField label="Notas" value={it.notes} onChange={v => set({ notes: v })} placeholder="Observações…" />
           </>
         )}
       />

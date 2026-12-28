@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { useState } from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { dnd55System, type Dnd55Sheet } from './definition';
 import { SheetChromeProvider, type SheetChrome } from '../shared/chrome/SheetChromeContext';
 
@@ -73,6 +73,63 @@ describe('ficha 5.5e no celular', () => {
     expect(state().hp.current).toBe(77);
     fireEvent.change(hp, { target: { value: '120' } });
     expect(state().hp.current).toBe(89);
+  });
+
+  it('PV: o total inclui os temporários e o dano gasta eles primeiro, tecla a tecla', () => {
+    render(<Harness initial={{ ...silas(), hitPoints: { current: 89, max: 89, temp: 16 } }} />);
+    const hp = screen.getByRole('textbox', { name: 'Pontos de vida atuais' });
+    expect(hp).toHaveValue('105');
+    fireEvent.focus(hp);
+    for (const value of ['1', '10', '100']) fireEvent.change(hp, { target: { value } });
+    expect(state().hp).toEqual({ current: 89, max: 89, temp: 11 });
+    fireEvent.blur(hp);
+    expect(hp).toHaveValue('100');
+
+    fireEvent.focus(hp);
+    for (const value of ['8', '80']) fireEvent.change(hp, { target: { value } });
+    fireEvent.blur(hp);
+    expect(state().hp).toEqual({ current: 80, max: 89, temp: 0 });
+  });
+
+  it('PV: "-23" é dano, "+8" é cura e apagar a conta desfaz', () => {
+    render(<Harness initial={{ ...silas(), hitPoints: { current: 89, max: 89, temp: 16 } }} />);
+    const hp = screen.getByRole('textbox', { name: 'Pontos de vida atuais' });
+    const type = (...values: string[]) => {
+      act(() => hp.focus());
+      for (const value of values) fireEvent.change(hp, { target: { value } });
+    };
+
+    type('-', '-2', '-23');
+    expect(state().hp).toEqual({ current: 82, max: 89, temp: 0 });
+    fireEvent.keyDown(hp, { key: 'Enter' });
+    expect(hp).toHaveValue('82');
+
+    type('+', '+5');
+    expect(state().hp.current).toBe(87);
+    type('+', '');
+    expect(state().hp.current).toBe(82);
+    type('+50');
+    act(() => hp.blur());
+    expect(state().hp).toEqual({ current: 89, max: 89, temp: 0 });
+
+    type('–999'); // travessão do teclado do celular; não passa de 0
+    act(() => hp.blur());
+    expect(hp).toHaveValue('0');
+  });
+
+  it('Mochila: notas do equipamento e efeito do item sintonizado aceitam várias linhas', () => {
+    const base = silas();
+    render(<Harness initial={{
+      ...base,
+      inventory: [{ id: 'i1', name: 'Bag of Holding', quantity: 1, weight: 0, notes: '' }],
+      attunedItems: [{ id: 'a1', name: 'Talismã da lebre', description: '' }],
+    } as Dnd55Sheet} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Mais' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mochila' }));
+    fireEvent.click(screen.getByText('Bag of Holding'));
+    expect(screen.getByLabelText('Notas').tagName).toBe('TEXTAREA');
+    fireEvent.click(screen.getByText('Talismã da lebre'));
+    expect(screen.getByLabelText('Descrição / Efeito').tagName).toBe('TEXTAREA');
   });
 
   it('dados de vida: − gasta e + recupera', () => {

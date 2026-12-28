@@ -12,7 +12,29 @@ import {
   parseHitDiceCount,
   getHitDiceRemaining,
   getTotalWeight,
+  getHitPointTotal,
+  applyHitPointTotal,
 } from './calculations';
+
+describe('PV com temporários', () => {
+  const hp = { current: 99, max: 99, temp: 16 };
+
+  it('soma os temporários ao total', () => {
+    expect(getHitPointTotal(hp)).toBe(115);
+  });
+
+  it.each([
+    ['dano menor que os temporários', hp, 105, { current: 99, temp: 6 }],
+    ['dano maior que os temporários', hp, 92, { current: 92, temp: 0 }],
+    ['dano que zera', hp, 0, { current: 0, temp: 0 }],
+    ['sem mudança', hp, 115, { current: 99, temp: 16 }],
+    ['cura não passa do máximo nem cria temporários', { ...hp, current: 90 }, 130, { current: 99, temp: 16 }],
+    ['PV negativos (Tormenta20)', { current: 5, max: 20, temp: 3 }, -4, { current: -4, temp: 0 }],
+    ['sem máximo definido', { current: 0, max: 0, temp: 0 }, 12, { current: 12, temp: 0 }],
+  ])('%s', (_, before, total, after) => {
+    expect(applyHitPointTotal(before, total)).toEqual(after);
+  });
+});
 
 describe('getModifier', () => {
   it.each([
