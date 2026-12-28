@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AuthLayout } from '@/components/auth/AuthLayout';
-import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
-import { AccountField, ResultIcon, accountInput, accountLink, outlineButton, primaryButton } from '@/components/account/ui';
+import { EmailField, ResultIcon, accountLink, outlineButton, primaryButton } from '@/components/account/ui';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { isValidEmail } from '@/utils/accountValidation';
 import { Mail } from 'lucide-react';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
+  const [emailChecked, setEmailChecked] = useState(false);
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const { requestPasswordReset } = useAuth();
@@ -17,6 +18,10 @@ export default function ForgotPassword() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isValidEmail(email)) {
+      setEmailChecked(true);
+      return;
+    }
     setLoading(true);
     try {
       await requestPasswordReset(email);
@@ -46,18 +51,7 @@ export default function ForgotPassword() {
   return (
     <AuthLayout title="Esqueceu sua Senha?" subtitle="Informe seu email para recuperar o acesso">
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
-        <AccountField label="Email" htmlFor="email">
-          <Input
-            id="email"
-            type="email"
-            autoComplete="email"
-            placeholder="seu@email.com"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            required
-            className={accountInput}
-          />
-        </AccountField>
+        <EmailField value={email} onChange={setEmail} showError={emailChecked} />
 
         <button type="submit" className={cn(primaryButton, 'w-full')} disabled={loading}>
           {loading ? 'Enviando...' : 'Enviar Link de Recuperação'}

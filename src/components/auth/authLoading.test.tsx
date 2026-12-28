@@ -52,6 +52,42 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+describe('validação de email nas telas', () => {
+  it('login: email sem domínio completo avisa e não chama a API', () => {
+    render(<MemoryRouter><Login /></MemoryRouter>);
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'teste@123' } });
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'segredo' } });
+    fireEvent.click(screen.getByText('captcha'));
+    fireEvent.submit(screen.getByLabelText('Email').closest('form')!);
+    expect(screen.getByText('Informe um email válido.')).toBeInTheDocument();
+    expect(auth.login).not.toHaveBeenCalled();
+  });
+
+  it('cadastro: avisa ao sair do campo e respeita o limite de caracteres', () => {
+    render(<MemoryRouter><Register /></MemoryRouter>);
+    const email = screen.getByLabelText('Email');
+    expect(email).toHaveAttribute('maxlength', '254');
+    expect(screen.getByLabelText('Nome')).toHaveAttribute('maxlength', '255');
+    fireEvent.change(email, { target: { value: 'teste@123' } });
+    expect(screen.queryByText('Informe um email válido.')).not.toBeInTheDocument();
+    fireEvent.blur(email);
+    expect(screen.getByText('Informe um email válido.')).toBeInTheDocument();
+    fireEvent.change(email, { target: { value: 'teste@exemplo.com' } });
+    expect(screen.queryByText('Informe um email válido.')).not.toBeInTheDocument();
+  });
+
+  it('cadastro: a senha do erro relatado não é mais "Forte"', () => {
+    render(<MemoryRouter><Register /></MemoryRouter>);
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'Abc12345' } });
+    expect(screen.getByText('Média')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'Abc1234!' } });
+    expect(screen.getByText('Forte')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'Abc1234#!' } });
+    expect(screen.getByText('Média')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Use só letras sem acento');
+  });
+});
+
 describe('tela de carregamento do login', () => {
   function submitPassword() {
     render(<MemoryRouter><Login /></MemoryRouter>);

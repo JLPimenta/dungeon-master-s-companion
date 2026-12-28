@@ -1,5 +1,6 @@
 import type { CharacterCardData, SheetListItem } from '@/systems/types';
 import { AVAILABLE_SYSTEMS, findSystem } from '@/systems/registry';
+import { getCharacterCard } from '@/utils/characterList';
 import { Globe, Shield, Sword, Trash2 } from 'lucide-react';
 
 interface Props {
@@ -19,8 +20,7 @@ const DETAIL_ICONS = { class: Sword, origin: Shield } as const;
  */
 export function CharacterCard({ character, onClick, onDelete }: Props) {
   const system = findSystem(character);
-  const card: CharacterCardData | undefined =
-    character.card ?? system?.buildCard(character as never);
+  const card: CharacterCardData | undefined = getCharacterCard(character);
   const showSystemBadge = AVAILABLE_SYSTEMS.length > 1 || !system;
   const name = character.name || 'Sem Nome';
 

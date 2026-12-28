@@ -4,6 +4,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { ACCOUNT_LIMITS } from '@/utils/accountValidation';
 import {
   accountInput, dialogContent, dialogDescription, dialogTitle, outlineButton, primaryButton,
 } from '@/components/account/ui';
@@ -55,6 +56,7 @@ export function CreateCharacterDialog({ open, onOpenChange, onConfirm, loading }
               <Input
                 id="char-name"
                 value={name}
+                maxLength={ACCOUNT_LIMITS.characterName}
                 onChange={e => setName(e.target.value)}
                 placeholder="Ex: Thorin Escudo de Carvalho"
                 autoFocus

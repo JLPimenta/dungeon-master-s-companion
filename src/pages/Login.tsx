@@ -5,7 +5,6 @@ import { AuthLayout, useWidgetTheme } from '@/components/auth/AuthLayout';
 import { CaptchaFrame } from '@/components/auth/CaptchaFrame';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { FullscreenLoader } from '@/components/brand/FullscreenLoader';
-import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
@@ -16,15 +15,17 @@ import {
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import {
-  AccountField, OrDivider, PasswordInput, accountInput, accountLink, dialogContent, dialogDescription, dialogTitle,
+  AccountField, EmailField, OrDivider, PasswordInput, accountLink, dialogContent, dialogDescription, dialogTitle,
   outlineButton, primaryButton,
 } from '@/components/account/ui';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { isValidEmail } from '@/utils/accountValidation';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [emailChecked, setEmailChecked] = useState(false);
   const [loading, setLoading] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [pendingGoogleCredential, setPendingGoogleCredential] = useState<string | null>(null);
@@ -38,6 +39,10 @@ export default function Login() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isValidEmail(email)) {
+      setEmailChecked(true);
+      return;
+    }
     if (!captchaToken) {
       toast({ title: 'Confirmação necessária', description: 'Por favor, confirme que você não é um robô.', variant: 'destructive' });
       return;
@@ -95,18 +100,7 @@ export default function Login() {
     <AuthLayout title="Entrar" subtitle="Acesse sua conta para gerenciar suas fichas">
       {loading && <FullscreenLoader overlay label="Entrando…" />}
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
-        <AccountField label="Email" htmlFor="email">
-          <Input
-            id="email"
-            type="email"
-            autoComplete="email"
-            placeholder="seu@email.com"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            required
-            className={accountInput}
-          />
-        </AccountField>
+        <EmailField value={email} onChange={setEmail} showError={emailChecked} />
 
         <AccountField
           label="Senha"

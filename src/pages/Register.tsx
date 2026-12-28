@@ -9,15 +9,17 @@ import { PasswordStrengthIndicator, isPasswordStrong } from '@/components/auth/P
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
-import { AccountField, OrDivider, PasswordInput, accountInput, accountLink, primaryButton } from '@/components/account/ui';
+import { AccountField, EmailField, OrDivider, PasswordInput, accountInput, accountLink, primaryButton } from '@/components/account/ui';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { ACCOUNT_LIMITS, isValidEmail } from '@/utils/accountValidation';
 
 export default function Register() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [emailChecked, setEmailChecked] = useState(false);
   const [loading, setLoading] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -31,6 +33,10 @@ export default function Register() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isValidEmail(email)) {
+      setEmailChecked(true);
+      return;
+    }
     if (!isPasswordStrong(password)) {
       toast({ title: 'Senha fraca', description: 'A senha não atende todos os requisitos.', variant: 'destructive' });
       return;
@@ -91,24 +97,14 @@ export default function Register() {
             autoComplete="name"
             placeholder="Seu nome"
             value={name}
+            maxLength={ACCOUNT_LIMITS.name}
             onChange={e => setName(e.target.value)}
             required
             className={accountInput}
           />
         </AccountField>
 
-        <AccountField label="Email" htmlFor="email">
-          <Input
-            id="email"
-            type="email"
-            autoComplete="email"
-            placeholder="seu@email.com"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            required
-            className={accountInput}
-          />
-        </AccountField>
+        <EmailField value={email} onChange={setEmail} showError={emailChecked} />
 
         <AccountField label="Senha" htmlFor="password">
           <PasswordInput
@@ -160,7 +156,7 @@ export default function Register() {
         <button
           type="submit"
           className={cn(primaryButton, 'w-full')}
-          disabled={loading || !isPasswordStrong(password) || !captchaToken || !acceptedTerms}
+          disabled={loading || !isValidEmail(email) || !isPasswordStrong(password) || !captchaToken || !acceptedTerms}
         >
           {loading ? 'Criando conta...' : 'Criar Conta'}
         </button>

@@ -8,6 +8,7 @@ import {
   AccountField, PasswordInput, accountInput, dangerButton, dangerDialogContent, dialogCancel, dialogConfirm,
   dialogDescription, dialogFooter, dialogTitle, outlineButton, primaryButton, sectionTitle,
 } from '@/components/account/ui';
+import { ACCOUNT_LIMITS } from '@/utils/accountValidation';
 import { PasswordStrengthIndicator, isPasswordStrong } from '@/components/auth/PasswordStrengthIndicator';
 import { LogoutDialog } from '@/components/auth/LogoutDialog';
 import { useUserPreferences } from '@/hooks/useUserPreferences';
@@ -127,6 +128,7 @@ export default function Profile() {
                 id="name"
                 autoComplete="name"
                 value={name}
+                maxLength={ACCOUNT_LIMITS.name}
                 onChange={e => setName(e.target.value)}
                 required
                 className={accountInput}

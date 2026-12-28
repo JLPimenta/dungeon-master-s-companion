@@ -25,6 +25,8 @@ Regra geral: **não reescreva a lógica** de `Login.tsx`, `Register.tsx`, `Forgo
 - Vazio: "Nenhuma ficha criada ainda." + botão "Criar sua primeira ficha".
 - Com fichas: grade 1 coluna (celular) → 2 (≥ 640 px) → 3 (≥ 1024 px).
 
+**Filtros e paginação (só com fichas):** nome, classe e sistema, filtrados no navegador e guardados na URL para sobreviver a abrir uma ficha e voltar. Paginação com "Fichas por página" (6, 12, 24, 48; padrão 12), anterior e próximo, sem números de página; só aparece acima de 6 fichas. Sem resultado: "Nenhuma ficha encontrada com esses filtros." + "Limpar filtros".
+
 **Cartão da ficha (`CharacterCard`):**
 - Selo do sistema (`shortLabel`) no topo.
 - Nome (Cinzel).

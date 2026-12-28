@@ -2,6 +2,7 @@ import { forwardRef, useState, type ComponentProps, type ReactNode } from 'react
 import { Eye, EyeOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
+import { ACCOUNT_LIMITS, EMAIL_ERROR, isValidEmail } from '@/utils/accountValidation';
 
 /*
  * Peças visuais do Início e das telas de conta (docs/redesign-v2/04-inicio-e-contas.md).
@@ -62,6 +63,37 @@ export function AccountField({ label, htmlFor, aside, hint, error, children, cla
       {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
       {error && <p role="alert" className="text-sm text-danger-text">{error}</p>}
     </div>
+  );
+}
+
+/**
+ * Campo de email das telas de conta. Avisa ao sair do campo, sem interromper enquanto digita;
+ * `showError` mostra o aviso na hora, para quando a pessoa tenta enviar com Enter.
+ */
+export function EmailField({ value, onChange, showError = false }: {
+  value: string;
+  onChange: (value: string) => void;
+  showError?: boolean;
+}) {
+  const [left, setLeft] = useState(false);
+  const invalid = (left || showError) && !!value && !isValidEmail(value);
+
+  return (
+    <AccountField label="Email" htmlFor="email" error={invalid && EMAIL_ERROR}>
+      <Input
+        id="email"
+        type="email"
+        autoComplete="email"
+        placeholder="seu@email.com"
+        value={value}
+        maxLength={ACCOUNT_LIMITS.email}
+        onChange={e => onChange(e.target.value)}
+        onBlur={() => setLeft(true)}
+        required
+        aria-invalid={invalid}
+        className={accountInput}
+      />
+    </AccountField>
   );
 }
 

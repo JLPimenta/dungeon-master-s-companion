@@ -1,13 +1,19 @@
-import {useState} from 'react';
-import {useNavigate} from 'react-router-dom';
+import {useMemo, useRef, useState} from 'react';
+import {useNavigate, useSearchParams} from 'react-router-dom';
 import {useCharacters, useCreateCharacter, useDeleteCharacter, type CreateCharacterInput} from '@/hooks/useCharacters';
 import {CharacterCard} from '@/components/dashboard/CharacterCard';
+import {CharacterFiltersBar} from '@/components/dashboard/CharacterFiltersBar';
+import {CharacterPagination} from '@/components/dashboard/CharacterPagination';
 import {CreateCharacterDialog} from '@/components/dashboard/CreateCharacterDialog';
 import {DeleteCharacterDialog} from '@/components/dashboard/DeleteCharacterDialog';
 import {AppHeader} from '@/components/AppHeader';
 import {AVAILABLE_SYSTEMS} from '@/systems/registry';
 import {cn} from '@/lib/utils';
-import {primaryButton} from '@/components/account/ui';
+import {outlineButton, primaryButton} from '@/components/account/ui';
+import {
+    ALL_SYSTEMS, DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, filterCharacters, hasActiveFilters, paginate, readListParams,
+    type CharacterFilters,
+} from '@/utils/characterList';
 import {Plus, Scroll} from 'lucide-react';
 
 /** "D&D 5.5e, Tormenta20 e D&D 5e": os sistemas do registro, não uma lista fixa. */
@@ -29,6 +35,48 @@ const Index = () => {
 
     const [createOpen, setCreateOpen] = useState(false);
     const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
+
+    // Filtros na URL: ao abrir uma ficha e voltar, a listagem continua como estava.
+    const [searchParams, setSearchParams] = useSearchParams();
+    const {filters, page, pageSize} = readListParams(searchParams);
+    const listRef = useRef<HTMLDivElement>(null);
+
+    const filtered = useMemo(
+        () => filterCharacters(characters, filters),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [characters, filters.name, filters.className, filters.system],
+    );
+    const {items: visible, currentPage, totalPages} = paginate(filtered, page, pageSize);
+
+    const updateParams = (changes: Record<string, string | null>) => {
+        setSearchParams(previous => {
+            const next = new URLSearchParams(previous);
+            for (const [key, value] of Object.entries(changes)) {
+                if (value) next.set(key, value);
+                else next.delete(key);
+            }
+            return next;
+        }, {replace: true});
+    };
+
+    const handleFiltersChange = (patch: Partial<CharacterFilters>) => {
+        const changes: Record<string, string | null> = {pagina: null};
+        if (patch.name !== undefined) changes.nome = patch.name;
+        if (patch.className !== undefined) changes.classe = patch.className;
+        if (patch.system !== undefined) changes.sistema = patch.system === ALL_SYSTEMS ? null : patch.system;
+        updateParams(changes);
+    };
+
+    const clearFilters = () => updateParams({nome: null, classe: null, sistema: null, pagina: null});
+
+    const handlePageChange = (nextPage: number) => {
+        updateParams({pagina: nextPage > 1 ? String(nextPage) : null});
+        listRef.current?.scrollIntoView({block: 'start'});
+    };
+
+    const handlePageSizeChange = (nextSize: number) => {
+        updateParams({porPagina: nextSize === DEFAULT_PAGE_SIZE ? null : String(nextSize), pagina: null});
+    };
 
     const handleCreate = async (input: CreateCharacterInput) => {
         const sheet = await createMutation.mutateAsync(input);
@@ -81,15 +129,40 @@ const Index = () => {
                         </button>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {characters.map(c => (
-                            <CharacterCard
-                                key={c.id}
-                                character={c}
-                                onClick={() => navigate(`/character/${c.id}`)}
-                                onDelete={() => setDeleteTarget({id: c.id, name: c.name})}
+                    <div ref={listRef} className="scroll-mt-20">
+                        <CharacterFiltersBar filters={filters} onChange={handleFiltersChange}/>
+
+                        {filtered.length === 0 ? (
+                            <div className="flex flex-col items-center gap-3 px-4 py-12 text-center">
+                                <p className="text-lg text-muted-foreground">Nenhuma ficha encontrada com esses filtros.</p>
+                                {hasActiveFilters(filters) && (
+                                    <button type="button" onClick={clearFilters} className={outlineButton}>
+                                        Limpar filtros
+                                    </button>
+                                )}
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                                {visible.map(c => (
+                                    <CharacterCard
+                                        key={c.id}
+                                        character={c}
+                                        onClick={() => navigate(`/character/${c.id}`)}
+                                        onDelete={() => setDeleteTarget({id: c.id, name: c.name})}
+                                    />
+                                ))}
+                            </div>
+                        )}
+
+                        {filtered.length > PAGE_SIZE_OPTIONS[0] && (
+                            <CharacterPagination
+                                page={currentPage}
+                                totalPages={totalPages}
+                                pageSize={pageSize}
+                                onPageChange={handlePageChange}
+                                onPageSizeChange={handlePageSizeChange}
                             />
-                        ))}
+                        )}
                     </div>
                 )}
 
