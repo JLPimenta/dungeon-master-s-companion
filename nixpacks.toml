@@ -2,4 +2,4 @@
 cmds = ["npm run build"]
 
 [start]
-cmd = "npx serve dist --listen $PORT"
+cmd = "node server/static.mjs"

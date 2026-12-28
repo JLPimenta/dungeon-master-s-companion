@@ -10,6 +10,7 @@
     "build:android": "vite build --mode android",
     "android:sync": "npm run build:android && cap sync android",
     "lint": "eslint .",
+    "start": "node server/static.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"
