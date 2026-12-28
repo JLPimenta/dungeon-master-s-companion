@@ -28,9 +28,11 @@ Sem atributo de conjuração (`spellcastingAbility === ''`), CD e ataque mostram
 
 - Rótulo "Pontos de vida". Número atual grande (40 px) editável, "/", máximo editável. Ao lado, "Temporários" com campo próprio em azul.
 - Os três são `NumberField` (ver 02-arquitetura.md). PV atual nunca passa do máximo.
+- O número grande mostra **atual + temporários** (ex.: 99 + 16 = "115 / 99") e fica azul quando há temporários. Ao digitar o novo total, o dano gasta primeiro os temporários; a cura recupera só os PV atuais, até o máximo (`applyHitPointTotal`). No Tormenta20 vale para PV; PM não muda.
+- O campo aceita conta: "-23" é dano e "+8" é cura, a partir do total de quando ganhou foco. Enter conclui; apagar a conta desfaz. No Tormenta20, PV negativos vêm do dano, não de digitar "-4".
 - **Barra:** largura total = `max(máximo, atual + temporários)`. Segmento vermelho (`--hp`) = atual; segmento azul (`--hp-temp`) logo depois = temporários. Transição de largura de 250 ms.
 - **Salvaguardas contra morte** (`deathSaves`): "Sucesso" e "Falha", 3 marcadores cada; tocar no marcador *i* define a contagem para *i* + 1 (ou *i*, se já estava marcado), como o `setDeathSave` da v1. **Mudança intencional:** a v1 mostra sempre; o redesign mostra quando PV atual = 0 **ou** quando há qualquer marcação (`successes > 0 || failures > 0`), para que marcações antigas possam ser zeradas. Os mockups só mostram com PV 0; vale esta regra.
-- Celular, fora da aba Combate: faixa compacta sob a barra superior com "PV [campo] / máximo", "+temporários" em azul quando > 0, "CA n", "CD n".
+- Celular, fora da aba Combate: faixa compacta sob a barra superior com "PV [campo com o total] / máximo", "n temp." em azul quando > 0, "CA n", "CD n".
 
 ### Números de combate
 
@@ -79,8 +81,8 @@ Usadas em armas, magias, características de classe, itens sintonizados, equipam
 | Arma (`weapons`) | Nome · "Nome da arma"; +Atq / CD · "+5 / CD 13"; Dano · "1d8+3"; Tipo · "Cortante"; Notas · "Propriedades…" |
 | Magia (`spells`) | Círculo (seleção: Truque, 1º…9º); Nome; Tempo · "1 ação"; Alcance · "30 pés"; Notas / Material (área de texto) · "Componentes, observações…"; Concentração (caixa); Ritual (caixa) |
 | Característica de classe (`classFeatures`, string) | Área de texto · "Descreva a característica…". O título na lista é a primeira linha do texto. |
-| Item sintonizado (`attunedItems`) | Nome · "Nome do item"; Descrição / Efeito · "Propriedade ou efeito…" |
-| Equipamento (`inventory`) | Item · "Nome do item"; Quantidade (número); Peso (lb) (decimal); Notas · "Observações…" |
+| Item sintonizado (`attunedItems`) | Nome · "Nome do item"; Descrição / Efeito (área de texto) · "Propriedade ou efeito…" |
+| Equipamento (`inventory`) | Item · "Nome do item"; Quantidade (número); Peso (lb) (decimal); Notas (área de texto) · "Observações…" |
 | Nota (`campaignNotes`) | Categoria (NPCs, Locais, Eventos, Geral); Título; Conteúdo (área de texto) |
 | Campo personalizado (`customFields`) | Nome do campo; Valor (área de texto). Ao criar, `section: 'geral'` como na v1. |
 

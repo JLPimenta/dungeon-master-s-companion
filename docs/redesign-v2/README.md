@@ -35,7 +35,7 @@ Os mockups usam dados de exemplo e simplificações (ex.: a barra "deseja salvá
 
 | # | Decisão | Padrão a implementar |
 |---|---|---|
-| D1 | Campo de PV aceitar conta relativa ("-12", "+8") | **Não implementar.** Em espera por decisão do dono. Manter digitação do valor absoluto. |
+| D1 | Campo de PV aceitar conta relativa ("-12", "+8") | **Aprovado e implementado.** "-12" é dano, "+8" é cura; um número sem sinal continua sendo o novo total. |
 | D2 | Ficha 5e (2014) adotar o mesmo layout em abas | Fora desta rodada. Os componentes novos ficam em `src/systems/dnd-common/` para permitir a adoção depois. |
 | D3 | Tablet em retrato (largura 768–1023 px) | Usa o layout de celular, com conteúdo centralizado em no máximo 640 px. |
 | D4 | Unidade do deslocamento | Mostrar "m" depois do número na ficha 5.5e (o livro em português usa metros). O dado continua número puro. |

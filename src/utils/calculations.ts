@@ -120,3 +120,31 @@ export function getTotalWeight(items: { weight: number; quantity: number }[] | n
   const total = (items ?? []).reduce((sum, it) => sum + (Number(it.weight) || 0) * (Number(it.quantity) || 0), 0);
   return Math.round(total * 10) / 10;
 }
+
+export interface HitPointPool {
+  current: number;
+  max: number;
+  temp: number;
+}
+
+/** Vida total agora: PV atuais + temporários. */
+export function getHitPointTotal(hp: HitPointPool): number {
+  return hp.current + Math.max(0, hp.temp ?? 0);
+}
+
+/**
+ * PV depois de o total (atuais + temporários) mudar para `total`.
+ * Dano gasta primeiro os temporários; cura só recupera PV atuais, até o
+ * máximo, e nunca cria temporários. Máximo 0 (ficha sem PV definido) não limita.
+ */
+export function applyHitPointTotal(hp: HitPointPool, total: number): Pick<HitPointPool, 'current' | 'temp'> {
+  const temp = Math.max(0, hp.temp ?? 0);
+  const change = total - getHitPointTotal(hp);
+  if (change < 0) {
+    const tempLeft = Math.max(0, temp + change);
+    return { current: total - tempLeft, temp: tempLeft };
+  }
+  const healed = hp.current + change;
+  const cap = hp.max > 0 ? Math.max(hp.max, hp.current) : Infinity;
+  return { current: Math.min(cap, healed), temp };
+}

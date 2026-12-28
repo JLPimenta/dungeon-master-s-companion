@@ -57,4 +57,3 @@ Reforma visual de `Index`, `CharacterCard`, diálogos, telas de conta e `Profile
 - Ficha 5e (2014) adotar `dnd-common/v2` e `ownsChrome` (D2).
 - Tormenta20 adotar o casco (barra superior, navegação, painéis) com seções próprias.
 - Remover `src/components/sheet/*` quando nenhum layout depender dele.
-- Campo de PV com conta relativa (D1), se o dono aprovar.

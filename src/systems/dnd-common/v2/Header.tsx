@@ -1,6 +1,6 @@
 import { Pencil, Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { NumberField } from '@/systems/shared/ui/NumberField';
+import { HpTotalField } from '@/systems/shared/ui/HpTotalField';
 import { EditToggle, useEditing } from '@/systems/shared/ui/ViewEditBlock';
 import { IdentityGrid, type IdentityField } from '@/systems/shared/ui/IdentityGrid';
 import { fmt, useDndSheet } from './context';
@@ -30,24 +30,21 @@ export function useDndIdentity() {
   };
 }
 
-/** PV atual editável + "/ máximo" + "+temporários" (barra superior e faixa compacta). */
+/** PV total (atual + temporários) editável + "/ máximo" + "n temp." (barra superior e faixa compacta). */
 export function InlineHp({ className }: { className?: string }) {
   const { sheet, update, readOnly } = useDndSheet();
   const hp = sheet.hitPoints;
   return (
     <div className={cn('flex items-baseline gap-1', className)}>
       <span className="text-sm italic text-muted-foreground">PV</span>
-      <NumberField
-        aria-label="Pontos de vida atuais"
-        value={hp.current}
-        min={0}
-        max={hp.max}
+      <HpTotalField
+        hp={hp}
         disabled={readOnly}
-        onChange={v => update({ hitPoints: { ...hp, current: v } })}
+        onChange={p => update({ hitPoints: { ...hp, ...p } })}
         className="w-[3ch] rounded font-heading text-xl font-bold focus:bg-background focus:ring-1 focus:ring-primary disabled:opacity-100"
       />
       <span className="text-sm text-muted-foreground">/ {hp.max}</span>
-      {hp.temp > 0 && <span className="font-heading text-sm font-bold text-hp-temp-foreground">+{hp.temp}</span>}
+      {hp.temp > 0 && <span className="font-heading text-sm font-bold text-hp-temp-foreground">{hp.temp} temp.</span>}
     </div>
   );
 }
