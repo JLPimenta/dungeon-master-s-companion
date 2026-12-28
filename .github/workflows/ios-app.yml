@@ -43,11 +43,18 @@ jobs:
           node-version: 22
           cache: npm
 
-      - run: npm ci
+      # A instalação já travou nesta máquina. Um download parado é refeito em 30s (o
+      # padrão são 5 min), e o log mostra cada pacote. Os scripts de instalação são
+      # dispensáveis: os binários vêm prontos em pacotes próprios.
+      - name: Instalar os pacotes
+        timeout-minutes: 10
+        run: npm ci --ignore-scripts --no-audit --no-fund --fetch-timeout=30000 --fetch-retries=5 --loglevel=http
 
       - run: npm test
+        timeout-minutes: 10
 
       - name: Gerar o site e copiar para o projeto iOS
+        timeout-minutes: 10
         run: npm run ios:sync
 
       - name: Compilar para o simulador
