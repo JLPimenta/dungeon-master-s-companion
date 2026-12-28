@@ -61,13 +61,13 @@ export default function ConfirmEmail() {
         <div className="flex flex-col items-center gap-3.5 text-center">
           <ResultIcon><Mail /></ResultIcon>
           <p className="text-foreground/85">
-            Enviamos um link de confirmação para{' '}
+            Enviamos um email para{' '}
             {emailFromState ? (
               <strong className="text-foreground">{emailFromState}</strong>
             ) : (
               'o seu email'
             )}
-            . Verifique sua caixa de entrada e clique no link para ativar sua conta.
+            . Verifique sua caixa de entrada e siga as instruções para acessar sua conta.
           </p>
           <p className="text-sm text-muted-foreground">
             Não encontrou? Verifique a pasta de <strong>spam</strong> ou <strong>lixo eletrônico</strong>.

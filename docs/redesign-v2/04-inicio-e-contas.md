@@ -60,7 +60,7 @@ Título "Criar Conta", subtítulo "Crie sua conta para salvar suas fichas". Nome
 | Email enviado | "Email Enviado" · "Verifique sua caixa de entrada" | "Se o email {email} estiver cadastrado, você receberá um link para redefinir sua senha." · "Voltar para Login" |
 | Redefinir (`ResetPassword.tsx`) | "Redefinir Senha" · "Crie uma nova senha para sua conta" | Nova Senha (com indicador de força), Confirmar Nova Senha, "Redefinir Senha", "Voltar para Login" |
 | Link inválido | "Link Inválido" | "O link de redefinição de senha é inválido ou expirou." · "Solicitar novo link" |
-| Verifique seu email (`ConfirmEmail.tsx`, após cadastro) | "Verifique seu Email" · "Quase lá!" | "Enviamos um link de confirmação para {email}. Verifique sua caixa de entrada e clique no link para ativar sua conta." · "Não encontrou? Verifique a pasta de spam ou lixo eletrônico." · "Reenviar email de confirmação" (vira "Reenviar em {n}s" por 60 s após o envio) · "Voltar para Login" |
+| Verifique seu email (`ConfirmEmail.tsx`, após cadastro) | "Verifique seu Email" · "Quase lá!" | "Enviamos um email para {email}. Verifique sua caixa de entrada e siga as instruções para acessar sua conta." · "Não encontrou? Verifique a pasta de spam ou lixo eletrônico." · "Reenviar email de confirmação" (vira "Reenviar em {n}s" por 60 s após o envio) · "Voltar para Login" |
 | Email confirmado | "Email Confirmado!" | "Seu email foi confirmado com sucesso. Agora você pode acessar sua conta." · "Ir para Login" |
 | Erro na confirmação | "Erro na Confirmação" | "Não foi possível confirmar seu email. O link pode ter expirado." · "Voltar para Login" |
 
