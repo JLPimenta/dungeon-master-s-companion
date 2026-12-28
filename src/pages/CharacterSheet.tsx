@@ -1,3 +1,4 @@
+import {copyText} from "@/utils/copyText";
 import {useParams, useNavigate} from 'react-router-dom';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {useCharacter, useSaveCharacter} from '@/hooks/useCharacters';
@@ -10,7 +11,7 @@ import {ArrowLeft, Check, Copy, Globe, Loader2, Lock, Maximize, Minimize, Share2
 import {toast} from 'sonner';
 import {useUserPreferences} from '@/hooks/useUserPreferences';
 import {FullscreenLoader} from '@/components/brand/FullscreenLoader';
-import {onAppBackground} from '@/native/platform';
+import {onAppBackground, siteOrigin} from '@/native/platform';
 import {SheetChromeProvider, isFullscreenSupported, type SheetChrome} from '@/systems/shared/chrome/SheetChromeContext';
 
 type SaveStatus = 'idle' | 'saving' | 'saved';
@@ -237,9 +238,10 @@ export default function CharacterSheetPage() {
 
     const handleCopyShareLink = () => {
         if (!local) return;
-        const url = `${window.location.origin}/character/shared/${local.id}`;
-        navigator.clipboard.writeText(url);
-        toast.success('Link copiado para a área de transferência!');
+        const url = `${siteOrigin()}/character/shared/${local.id}`;
+        copyText(url)
+            .then(() => toast.success('Link copiado para a área de transferência!'))
+            .catch(() => toast.error('Não foi possível copiar. Selecione o link e copie.'));
     };
 
     const handleToggleShared = (checked: boolean) => {
@@ -297,7 +299,7 @@ export default function CharacterSheetPage() {
         },
         share: {
             isShared: !!local.isShared,
-            link: `${window.location.origin}/character/shared/${local.id}`,
+            link: `${siteOrigin()}/character/shared/${local.id}`,
             onToggle: handleToggleShared,
             onCopyLink: handleCopyShareLink,
         },
@@ -383,7 +385,7 @@ export default function CharacterSheetPage() {
                                             <div className="flex gap-2">
                                                 <input
                                                     readOnly
-                                                    value={`${window.location.origin}/character/shared/${local.id}`}
+                                                    value={`${siteOrigin()}/character/shared/${local.id}`}
                                                     className="flex-1 truncate rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-muted-foreground"
                                                 />
                                                 <Button variant="outline" size="sm" onClick={handleCopyShareLink} className="gap-1.5 shrink-0">

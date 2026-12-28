@@ -9,7 +9,13 @@ async function getSocialLogin() {
 
   if (!initialized) {
     await SocialLogin.initialize({
-      google: { webClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID, mode: 'online' },
+      google: {
+        webClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+        iOSClientId: import.meta.env.VITE_GOOGLE_IOS_CLIENT_ID,
+        // Faz o token do iOS sair com o cliente web em `aud`.
+        iOSServerClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+        mode: 'online',
+      },
     });
     initialized = true;
   }
@@ -17,7 +23,7 @@ async function getSocialLogin() {
 }
 
 /**
- * Login com Google pelo Credential Manager do Android. O fluxo web do botão oficial é
+ * Login com Google pelo Credential Manager no Android e pelo Google Sign-In no iOS. O fluxo web do botão oficial é
  * bloqueado pelo Google em WebView. O ID token tem como `aud` o mesmo cliente web
  * (VITE_GOOGLE_CLIENT_ID), então a API valida igual ao login do site.
  */

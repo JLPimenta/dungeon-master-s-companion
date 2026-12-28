@@ -1,3 +1,4 @@
+import { sessionCredentials } from '@/native/session';
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import type { AnySheet } from '@/systems/types';
@@ -33,7 +34,7 @@ export default function SharedCharacterSheetPage() {
       return;
     }
 
-    fetch(`${BASE_URL}/characters/${id}/shared`, { credentials: 'include' })
+    fetch(`${BASE_URL}/characters/${id}/shared`, { credentials: sessionCredentials })
       .then(async res => {
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));

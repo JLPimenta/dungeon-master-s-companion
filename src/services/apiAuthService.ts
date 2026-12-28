@@ -2,6 +2,7 @@ import type { AuthService } from './authService';
 import type { AuthCredentials, AuthResponse, RegisterData, User, UserPreferences } from '@/types/auth';
 import { sanitizeApiError } from '@/utils/sanitizeApiError';
 import { getCsrfToken } from '@/utils/csrf';
+import { clearSession, getSessionHeaders, saveSession, sessionCredentials, usesTokenSession } from '@/native/session';
 
 const BASE_URL = import.meta.env.VITE_API_URL;
 const TOKEN_KEY = 'dnd_auth_token';
@@ -23,6 +24,7 @@ async function authRequest<T>(path: string, options?: RequestInit): Promise<T> {
   const csrfToken = getCsrfToken();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    ...(await getSessionHeaders()),
     ...(options?.headers as Record<string, string> || {}),
   };
 
@@ -35,7 +37,7 @@ async function authRequest<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`${BASE_URL}${path}`, {
     ...options,
     headers,
-    credentials: 'include'
+    credentials: sessionCredentials
   });
 
   if (!response.ok) {
@@ -58,6 +60,7 @@ export const apiAuthService: AuthService = {
       method: 'POST',
       body: JSON.stringify(credentials),
     });
+    await saveSession(res.token);
     return res;
   },
 
@@ -74,10 +77,13 @@ export const apiAuthService: AuthService = {
       method: 'POST',
       body: JSON.stringify({ credential, acceptTerms: acceptTerms ?? false, nonce: nonce ?? undefined }),
     });
+    await saveSession(res.token);
     return res;
   },
 
   async logout(): Promise<void> {
+    // Na API, sair só apaga cookies. Com token, basta tirá-lo do aparelho.
+    if (usesTokenSession) return clearSession();
     await authRequest<void>('/auth/logout', { method: 'POST' });
   },
 
@@ -133,6 +139,8 @@ export const apiAuthService: AuthService = {
 
   async deleteAccount(): Promise<void> {
     await authRequest<void>('/auth/account', { method: 'DELETE' });
+    // A conta já não existe: falhar aqui não pode parecer que a exclusão falhou.
+    await clearSession().catch(err => console.warn('Não foi possível apagar a sessão.', err));
   },
 
   async resendConfirmationEmail(email: string): Promise<void> {

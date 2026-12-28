@@ -2,6 +2,7 @@ import {CharacterService} from "@/services/characterService.ts";
 import type {AnySheet, SheetListItem} from "@/systems/types";
 import {getCsrfToken} from "@/utils/csrf.ts";
 import {sanitizeApiError} from "@/utils/sanitizeApiError";
+import {getSessionHeaders, sessionCredentials} from "@/native/session";
 
 const BASE_URL = import.meta.env.VITE_API_URL
 
@@ -10,6 +11,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     const csrfToken = getCsrfToken();
     const headers: Record<string, string> = {
         'Content-Type': 'application/json',
+        ...(await getSessionHeaders()),
         ...(options?.headers as Record<string, string> || {}),
     };
 
@@ -19,7 +21,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     }
 
     const response = await fetch(`${BASE_URL}${path}`, {
-        ...options, headers, credentials: 'include'
+        ...options, headers, credentials: sessionCredentials
     })
 
     if (!response.ok) {
