@@ -1,0 +1,5 @@
+- Ao mudar `FRONTEND_URL` na API, mude também `hostname` em `capacitor.config.ts`.
+- Cada campo de `CharacterSheet` em `src/types/character.ts` deve ter forma de ver e editar.
+- Não remova nenhuma função da v1 sem pedido.
+- Calcule os valores derivados da ficha por `src/utils/calculations.ts`.
+- Nas telas de conta, troque só JSX e classes; mantenha handlers, estados e chamadas.

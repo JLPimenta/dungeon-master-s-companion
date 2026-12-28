@@ -25,7 +25,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     if (!response.ok) {
         const body = await response.json().catch(() => ({}))
         const rawMessage = body?.message
-        const joined = Array.isArray(rawMessage) ? rawMessage.join(', ') : rawMessage
+        const joined = Array.isArray(rawMessage) ? rawMessage.join(' ') : rawMessage
 
         throw new Error(sanitizeApiError(response.status, joined))
     }
