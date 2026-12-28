@@ -32,7 +32,7 @@ Sem atributo de conjuração (`spellcastingAbility === ''`), CD e ataque mostram
 - O campo aceita conta: "-23" é dano e "+8" é cura, a partir do total de quando ganhou foco. Enter conclui; apagar a conta desfaz. No Tormenta20, PV negativos vêm do dano, não de digitar "-4".
 - **Barra:** largura total = `max(máximo, atual + temporários)`. Segmento vermelho (`--hp`) = atual; segmento azul (`--hp-temp`) logo depois = temporários. Transição de largura de 250 ms.
 - **Salvaguardas contra morte** (`deathSaves`): "Sucesso" e "Falha", 3 marcadores cada; tocar no marcador *i* define a contagem para *i* + 1 (ou *i*, se já estava marcado), como o `setDeathSave` da v1. **Mudança intencional:** a v1 mostra sempre; o redesign mostra quando PV atual = 0 **ou** quando há qualquer marcação (`successes > 0 || failures > 0`), para que marcações antigas possam ser zeradas. Os mockups só mostram com PV 0; vale esta regra.
-- Celular, fora da aba Combate: faixa compacta sob a barra superior com "PV [campo com o total] / máximo", "n temp." em azul quando > 0, "CA n", "CD n".
+- Celular, fora da aba Combate: faixa compacta sob a barra superior com "PV [campo com o total, azul quando há temporários] / máximo", "CA n", "CD n".
 
 ### Números de combate
 
