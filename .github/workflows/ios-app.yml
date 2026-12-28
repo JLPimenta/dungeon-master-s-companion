@@ -14,9 +14,10 @@ concurrency:
 
 jobs:
   ios:
-    # O Capacitor 8 exige o Xcode 26.
-    runs-on: macos-26
-    timeout-minutes: 60
+    # O Capacitor 8 exige o Xcode 26. Intel porque as máquinas arm64 estão sem
+    # capacidade no GitHub; o app gerado para o iPhone é o mesmo.
+    runs-on: macos-26-intel
+    timeout-minutes: 90
     env:
       VITE_RECAPTCHA_SITE_KEY: ${{ vars.VITE_RECAPTCHA_SITE_KEY }}
       VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
